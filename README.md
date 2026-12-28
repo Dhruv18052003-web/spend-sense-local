@@ -4,9 +4,10 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
-> Status: milestone 2 of 6. The app shell, installable setup, security policy, deploy pipeline and the data layer
-> (wallet, expenses, income, categories, edit and delete, queries, follow-up memory) are done and tested. Chat, onboarding
-> and the screens arrive in the next milestones. See `spikes/m0-browser-openai/FINDINGS.md` for what was proven first.
+> Status: milestone 3 of 6. Done and tested: the app shell, installable setup, security policy, deploy pipeline, the data
+> layer (wallet, expenses, income, categories, edit and delete, queries, follow-up memory), first-run setup with a guided
+> OpenAI key step, Settings (profile, key replace and remove, optional passphrase protection, model picker), and backup
+> and restore. Chat and the expenses screens arrive next. See `spikes/m0-browser-openai/FINDINGS.md` for what was proven first.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
 
@@ -15,6 +16,14 @@ Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](h
 - **No server, no accounts.** A static site on GitHub Pages. Expenses, wallet and settings live in your browser (IndexedDB).
 - **Bring your own key.** You paste an OpenAI API key once. It is stored on your device and used only for calls to `api.openai.com`.
 - **Installable.** Add it to your phone's home screen. It opens offline, and chat needs internet.
+
+## Your data and your key
+
+- **First run:** a short setup asks for your name, starting amount, currency and your OpenAI key. You can skip the key and add it later.
+- **Test before saving:** the key is checked with OpenAI first. A wrong key is never saved.
+- **Settings:** replace or remove the key, switch the AI model, and optionally protect the key with a passphrase (you type it each time you open the app).
+- **Backup:** download everything as a file and restore it later, or export a spreadsheet of your expenses. A backup never contains your key.
+- **Delete everything:** one button wipes the device (type DELETE to confirm).
 
 ## Security notes
 

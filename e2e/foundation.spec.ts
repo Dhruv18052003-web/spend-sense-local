@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { completeSetup, mockOpenAI } from "./helpers";
 
 test.describe("production build", () => {
   test("loads with no console errors or CSP violations", async ({ page }) => {
@@ -7,8 +8,9 @@ test.describe("production build", () => {
     page.on("pageerror", (e) => problems.push(String(e)));
 
     await page.goto("./");
+    // A brand new visitor starts at setup.
     await expect(page.getByRole("heading", { name: "Spend Sense Local" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set up Spend Sense" })).toBeVisible();
     expect(problems).toEqual([]);
   });
 
@@ -35,8 +37,9 @@ test.describe("production build", () => {
   });
 
   test("hash links work and survive a refresh", async ({ page }) => {
-    await page.goto("./");
-    await page.getByRole("link", { name: "Settings" }).click();
+    await mockOpenAI(page);
+    await completeSetup(page, { key: null });
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await expect(page).toHaveURL(/#\/settings$/);
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 
