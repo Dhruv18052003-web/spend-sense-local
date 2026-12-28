@@ -4,9 +4,9 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
-> Status: milestone 1 (foundation). The app shell, installable setup, security policy and deploy pipeline are in place.
-> Chat, expenses and onboarding arrive in the next milestones. See `spikes/m0-browser-openai/FINDINGS.md` for what was
-> proven first.
+> Status: milestone 2 of 6. The app shell, installable setup, security policy, deploy pipeline and the data layer
+> (wallet, expenses, income, categories, edit and delete, queries, follow-up memory) are done and tested. Chat, onboarding
+> and the screens arrive in the next milestones. See `spikes/m0-browser-openai/FINDINGS.md` for what was proven first.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
 
@@ -43,7 +43,7 @@ In the repository settings, set **Pages > Source** to **GitHub Actions** once.
 
 ## Tech stack
 
-TypeScript, React 19, Vite, Tailwind 4, PWA (vite-plugin-pwa), IndexedDB with Dexie (from milestone 2), Zod, Vitest, Playwright.
+TypeScript, React 19, Vite, Tailwind 4, PWA (vite-plugin-pwa), IndexedDB with Dexie, Zod, Vitest, Playwright.
 
 ## License
 
