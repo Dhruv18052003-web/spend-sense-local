@@ -1,0 +1,95 @@
+{
+  "checks": [
+    {
+      "name": "page loads under the strict CSP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CSP allows api.openai.com",
+      "ok": true,
+      "detail": "allowed"
+    },
+    {
+      "name": "CSP blocks other sites (a stolen-key exfiltration route)",
+      "ok": true,
+      "detail": "blocked; violations logged: 2"
+    },
+    {
+      "name": "expense + wallet update commit together",
+      "ok": true,
+      "detail": "{\"expenses\":1,\"balanceCents\":95000}"
+    },
+    {
+      "name": "a failed transaction leaves nothing behind",
+      "ok": true,
+      "detail": "{\"expenses\":1,\"balanceCents\":95000}"
+    },
+    {
+      "name": "data survives a page reload",
+      "ok": true,
+      "detail": "{\"expenses\":1,\"balanceCents\":95000}"
+    },
+    {
+      "name": "invalid key is reported as invalid_key",
+      "ok": true,
+      "detail": "invalid_key"
+    },
+    {
+      "name": "model list loads from the browser (CORS works)",
+      "ok": true,
+      "detail": "95 models"
+    },
+    {
+      "name": "key can use gpt-6.1-terra",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "key can use gpt-6-luna",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retired/unknown model is reported as model_not_found",
+      "ok": true,
+      "detail": "model_not_found"
+    },
+    {
+      "name": "structured output, gpt-6.1-terra: 10/10 correct",
+      "ok": true,
+      "detail": "avg 2403 ms, ~$0.00076 per message (452 in / 61 out tokens)"
+    },
+    {
+      "name": "structured output, gpt-6-luna: 10/10 correct",
+      "ok": true,
+      "detail": "avg 1444 ms, ~$0.00008 per message (452 in / 73 out tokens)"
+    }
+  ],
+  "parse": {
+    "gpt-6.1-terra": {
+      "pass": 10,
+      "total": 10,
+      "avgMs": 2403,
+      "inTok": 4521,
+      "outTok": 609,
+      "costPerMessageUSD": 0.000757,
+      "failures": []
+    },
+    "gpt-6-luna": {
+      "pass": 10,
+      "total": 10,
+      "avgMs": 1444,
+      "inTok": 4521,
+      "outTok": 732,
+      "costPerMessageUSD": 0.000082,
+      "failures": []
+    }
+  },
+  "storage": {
+    "persistedBefore": false,
+    "persistGranted": false,
+    "quotaMB": 10737
+  },
+  "ranAt": "2026-12-28T15:04:53.685Z"
+}

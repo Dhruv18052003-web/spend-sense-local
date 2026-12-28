@@ -1,0 +1,21 @@
+{
+  "name": "spike-m0-browser-openai",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Milestone 0 spike: can a static browser app call OpenAI directly and keep data in IndexedDB?",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "check": "node checks/run.mjs"
+  },
+  "dependencies": {
+    "dexie": "4.4.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

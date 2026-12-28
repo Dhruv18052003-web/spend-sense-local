@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      GitHub Pages cannot send security headers, so the policy lives in this tag.
+      The page may load only its own files and talk only to itself and OpenAI.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.openai.com; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spike M0: browser to OpenAI</title>
+  </head>
+  <body>
+    <h1>Spike M0</h1>
+    <p>Test page for the browser-to-OpenAI and IndexedDB checks. Nothing here is the real app.</p>
+    <pre id="out">ready</pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
