@@ -301,6 +301,8 @@ export function createLedger(db: SpendSenseDb, options: LedgerOptions = {}) {
       rawLabel?: string;
       amountCents?: number | null;
       spentAt?: IsoDate | null;
+      categoryId?: string | null;
+      categoryDescription?: string | null;
     }): Promise<void> {
       await db.pending.put({
         id: 1,
@@ -308,6 +310,8 @@ export function createLedger(db: SpendSenseDb, options: LedgerOptions = {}) {
         rawLabel: input.rawLabel ?? "",
         amountCents: input.amountCents ?? null,
         spentAt: input.spentAt ?? null,
+        categoryId: input.categoryId ?? null,
+        categoryDescription: input.categoryDescription ?? null,
         sourceMessage: input.sourceMessage,
         updatedAt: now().getTime(),
       });

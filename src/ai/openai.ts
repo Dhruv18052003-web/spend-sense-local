@@ -7,6 +7,7 @@ export type AiErrorKind =
   | "model_not_found"
   | "bad_request"
   | "network"
+  | "timeout"
   | "bad_response"
   | "unknown";
 
@@ -30,6 +31,7 @@ export const AI_ERROR_HELP: Record<AiErrorKind, string> = {
   model_not_found: "This key cannot use the chosen model. Pick another model in Settings.",
   bad_request: "OpenAI could not process that request.",
   network: "Could not reach OpenAI. Check your internet connection.",
+  timeout: "OpenAI took too long to answer. Try again.",
   bad_response: "OpenAI sent an answer the app could not read. Try again.",
   unknown: "Something went wrong talking to OpenAI. Try again.",
 };
@@ -45,20 +47,46 @@ function classify(status: number, body: unknown): AiError {
   return new AiError("unknown", AI_ERROR_HELP.unknown, status);
 }
 
-/** One request to OpenAI. The key goes only in the Authorization header, never in a URL or a log. */
+/** Shared limits. Tests set retryDelayMs to 0. */
+export const requestDefaults = { timeoutMs: 30_000, retries: 1, retryDelayMs: 500 };
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * One request to OpenAI. The key goes only in the Authorization header, never in a URL or a log.
+ * Network failures, timeouts, 5xx and plain rate limits are retried once. Wrong keys, no credit
+ * and bad requests are not, because trying again cannot help.
+ */
 export async function openaiRequest(path: string, apiKey: string, init: RequestInit = {}): Promise<unknown> {
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}${path}`, {
-      ...init,
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...init.headers },
-    });
-  } catch {
-    throw new AiError("network", AI_ERROR_HELP.network);
+  const { timeoutMs, retries, retryDelayMs } = requestDefaults;
+  let lastError: AiError = new AiError("unknown", AI_ERROR_HELP.unknown);
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (attempt > 0) await wait(retryDelayMs);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${BASE}${path}`, {
+        ...init,
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...init.headers },
+      });
+      const body: unknown = await res.json().catch(() => null);
+      if (res.ok) return body;
+
+      const error = classify(res.status, body);
+      if (res.status < 500 && error.kind !== "rate_limit") throw error; // trying again cannot help
+      lastError = error;
+    } catch (e) {
+      if (e instanceof AiError) throw e;
+      const aborted = e instanceof DOMException && e.name === "AbortError";
+      lastError = aborted ? new AiError("timeout", AI_ERROR_HELP.timeout) : new AiError("network", AI_ERROR_HELP.network);
+    } finally {
+      clearTimeout(timer);
+    }
   }
-  const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw classify(res.status, body);
-  return body;
+  throw lastError;
 }
 
 /** Every model id this key can see. Also the cheapest way to check that a key works. */

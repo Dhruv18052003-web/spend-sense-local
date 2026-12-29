@@ -45,6 +45,9 @@ export interface Pending {
   rawLabel: string;
   amountCents: number | null;
   spentAt: string | null;
+  /** The category the AI chose for the item, so a later "50" does not need another AI call. */
+  categoryId: string | null;
+  categoryDescription: string | null;
   sourceMessage: string;
   updatedAt: number;
 }

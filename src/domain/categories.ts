@@ -28,13 +28,18 @@ export function isValidCategoryId(id: unknown): id is string {
 }
 
 /**
- * No-AI fallback for "which categories is this question about": ids that contain the phrase.
- * "Food" matches food_meals, food_dairy... An empty or unmatched phrase matches nothing.
+ * Which categories does a phrase name, judged by words alone (no AI)?
+ * Category ids are group_item, so "food" matches every food_* id and "packaged snacks" matches food_packaged_snacks.
+ * Whole words only: "bus" matches transport_bus but not business_travel. An empty or unmatched phrase matches nothing.
  */
 export function fallbackCategoryIds(phrase: string, allIds: readonly string[]): string[] {
-  const needle = phrase
+  const words = phrase
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-  return needle ? allIds.filter((id) => id.includes(needle)) : [];
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (words.length === 0) return [];
+  return allIds.filter((id) => {
+    const parts = id.split("_");
+    return words.every((w) => parts.includes(w));
+  });
 }

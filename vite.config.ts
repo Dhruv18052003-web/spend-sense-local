@@ -64,5 +64,8 @@ export default defineConfig(({ command, isPreview }) => ({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "config/**/*.test.ts"],
+    // Upper limits only. Slow machines get time; fast ones are unaffected.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 }));

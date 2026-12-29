@@ -4,10 +4,11 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
-> Status: milestone 3 of 6. Done and tested: the app shell, installable setup, security policy, deploy pipeline, the data
-> layer (wallet, expenses, income, categories, edit and delete, queries, follow-up memory), first-run setup with a guided
-> OpenAI key step, Settings (profile, key replace and remove, optional passphrase protection, model picker), and backup
-> and restore. Chat and the expenses screens arrive next. See `spikes/m0-browser-openai/FINDINGS.md` for what was proven first.
+> Status: milestone 4 of 6. Done and tested: the installable app shell and deploy pipeline, the data layer (wallet, expenses,
+> income, categories, edit and delete, queries, follow-up memory), first-run setup with a guided OpenAI key step, Settings
+> (key, optional passphrase, model, backup and restore), and the **AI pipeline** that reads a message, saves the right thing,
+> and replies in your language. The chat screen and the expenses list arrive in the next milestones.
+> Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in `spikes/m0-browser-openai/FINDINGS.md`.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
 
@@ -16,6 +17,17 @@ Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](h
 - **No server, no accounts.** A static site on GitHub Pages. Expenses, wallet and settings live in your browser (IndexedDB).
 - **Bring your own key.** You paste an OpenAI API key once. It is stored on your device and used only for calls to `api.openai.com`.
 - **Installable.** Add it to your phone's home screen. It opens offline, and chat needs internet.
+
+## How a message is handled
+
+1. A short reply to a question the app just asked (for example `50` after "How much did the coffee cost?") is handled
+   with no AI call at all.
+2. Anything else goes to **one** AI call that returns strict, checked JSON: what the user meant, the amount, the date,
+   the category, and the reply when no data is needed (greetings, questions back to you).
+3. The app's own rules take over. Amounts must be above zero, dates cannot be in the future, and the AI can never invent a
+   category the rules reject. Date ranges and totals are worked out in code, never by the AI.
+4. One more call writes the confirmation or the answer in your own language and script. If it is unavailable, or states a
+   different amount than the one saved, a plain English reply with the correct numbers is used instead.
 
 ## Your data and your key
 
@@ -44,8 +56,12 @@ npm run lint
 npm run typecheck
 npm test           # unit tests
 npm run e2e        # builds, serves the production build, runs browser tests (first: npx playwright install chromium)
+OPENAI_API_KEY=sk-... npm run eval   # scores the AI against 100+ real messages (about 15 US cents, see evals/REPORT.md)
 npm run build      # output in dist/
 ```
+
+The unit tests wait for a database to load, so they allow generous time limits. Run one test suite at a time: starting
+several at once on a small machine can still make them time out.
 
 Pushes to `main` run lint, types, unit tests and browser tests, then deploy to GitHub Pages.
 In the repository settings, set **Pages > Source** to **GitHub Actions** once.

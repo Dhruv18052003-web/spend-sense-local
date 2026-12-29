@@ -25,4 +25,12 @@ describe("categories", () => {
     expect(fallbackCategoryIds("", ids)).toEqual([]);
     expect(fallbackCategoryIds("!!!", ids)).toEqual([]);
   });
+
+  it("matches whole words, so unrelated ids are not swept in", () => {
+    const ids = ["transport_bus", "business_travel", "food_beverages", "food_meals"];
+    expect(fallbackCategoryIds("bus", ids)).toEqual(["transport_bus"]);
+    expect(fallbackCategoryIds("food", ids)).toEqual(["food_beverages", "food_meals"]);
+    expect(fallbackCategoryIds("beverages", ids)).toEqual(["food_beverages"]);
+    expect(fallbackCategoryIds("food meal", ids)).toEqual([]); // "meal" is not the word "meals"
+  });
 });
