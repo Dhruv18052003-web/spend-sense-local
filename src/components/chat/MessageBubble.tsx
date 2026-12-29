@@ -6,7 +6,7 @@ export default function MessageBubble({ role, children }: { role: "user" | "assi
     <div
       data-role={role}
       className={`max-w-[88%] whitespace-pre-line break-words rounded-2xl px-4 py-3 text-sm sm:text-base ${
-        role === "user" ? "ml-auto bg-slate-200 text-slate-900" : "mr-auto bg-slate-500 text-slate-100"
+        role === "user" ? "ml-auto bg-slate-200 text-slate-900" : "mr-auto bg-slate-500 text-white"
       }`}
     >
       {children}

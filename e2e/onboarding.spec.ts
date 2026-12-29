@@ -36,7 +36,23 @@ test.describe("onboarding in a real browser", () => {
     await expect(page.getByRole("button", { name: "Save and finish" })).toBeDisabled();
   });
 
-  test("works offline once set up", async ({ page, context }) => {
+  test("the app files are saved on the device for offline use (every browser)", async ({ page }) => {
+    await mockOpenAI(page);
+    await completeSetup(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const saved = await page.evaluate(async () => {
+      const scope = new URL("./", location.href).href;
+      const hit = async (path: string) => !!(await caches.match(new URL(path, scope).href, { ignoreSearch: true })); // saved files carry a version suffix
+      return { shell: await hit("index.html"), manifest: await hit("manifest.webmanifest"), icon: await hit("icon-192.png") };
+    });
+    expect(saved).toEqual({ shell: true, manifest: true, icon: true });
+  });
+
+  test("works offline once set up", async ({ page, context, browserName }) => {
+    // Playwright cannot simulate "offline" for installed apps in Firefox or WebKit. The test above covers those.
+    test.skip(browserName !== "chromium", "offline simulation is only reliable in Chromium");
     await mockOpenAI(page);
     await completeSetup(page);
     await page.evaluate(() => navigator.serviceWorker.ready);

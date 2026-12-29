@@ -13,7 +13,12 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}/spend-sense-local/`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { browserName: "chromium" } }],
+  // Chrome and Edge (chromium), Firefox, and Safari (webkit, the engine of every browser on an iPhone).
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    { name: "firefox", use: { browserName: "firefox" } },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
   webServer: {
     command: "npm run build && npm run preview",
     url: `http://localhost:${PORT}/spend-sense-local/`,

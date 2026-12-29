@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useOnlineStatus } from "../lib/useOnlineStatus";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-slate-200 text-slate-900" : "text-slate-100 hover:bg-slate-500"}`;
+  `rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-slate-200 text-slate-900" : "text-slate-100 hover:bg-slate-500 hover:text-white"}`;
 
 /** The rounded card every screen sits in. */
 export function Frame({ nav, children }: { nav?: boolean; children: ReactNode }) {
@@ -34,7 +34,13 @@ export function Frame({ nav, children }: { nav?: boolean; children: ReactNode })
         <main className="flex-1 rounded-2xl border border-slate-500 bg-slate-600 p-4 text-slate-100">{children}</main>
 
         <footer className="mt-4 flex items-center justify-between text-xs text-slate-300">
-          <span>Version {__APP_VERSION__}</span>
+          <span>
+            Version {__APP_VERSION__} ·{" "}
+            {/* A plain link, not a router link: the error screen also uses this footer, outside the router. */}
+            <a href="#/privacy" className="underline">
+              Privacy
+            </a>
+          </span>
           <span role="status">{online ? "Online" : "Offline: the app still opens, chat needs internet"}</span>
         </footer>
       </div>

@@ -120,6 +120,13 @@ export function createSettings(db: SpendSenseDb, options: { kdfIterations?: numb
     async setModel(model: string): Promise<void> {
       await db.settings.put({ key: MODEL, value: model });
     },
+    /** Small yes/no memories, such as "the user closed the install banner". */
+    async isDismissed(name: string): Promise<boolean> {
+      return (await db.settings.get(`dismissed:${name}`))?.value === "1";
+    },
+    async dismiss(name: string): Promise<void> {
+      await db.settings.put({ key: `dismissed:${name}`, value: "1" });
+    },
     async getLastBackupAt(): Promise<number | null> {
       const v = (await db.settings.get(LAST_BACKUP))?.value;
       return v ? Number(v) : null;

@@ -5,6 +5,7 @@ import Add from "./pages/Add";
 import Chat from "./pages/Chat";
 import Expenses from "./pages/Expenses";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
 import Settings from "./pages/Settings";
 import Setup from "./pages/Setup";
 import { useLive } from "./lib/useLive";
@@ -33,10 +34,21 @@ function SetupRoute() {
   );
 }
 
+/** The privacy note is open to everyone, even before setup. */
+function PrivacyRoute() {
+  const { value: profile } = useProfile();
+  return (
+    <Frame nav={!!profile}>
+      <Privacy />
+    </Frame>
+  );
+}
+
 export default function App() {
   return (
     <Routes>
       <Route path="setup" element={<SetupRoute />} />
+      <Route path="privacy" element={<PrivacyRoute />} />
       <Route element={<RequireProfile />}>
         <Route element={<Layout />}>
           <Route index element={<Chat />} />

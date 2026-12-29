@@ -6,7 +6,7 @@ export const inputClass =
 export function Button({ variant = "primary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" }) {
   const styles = {
     primary: "bg-slate-200 text-slate-900 hover:bg-slate-100 font-semibold",
-    secondary: "border border-slate-400 text-slate-100 hover:bg-slate-500",
+    secondary: "border border-slate-400 text-white hover:bg-slate-500",
     danger: "bg-red-200 text-red-900 hover:bg-red-100 font-semibold",
   }[variant];
   return <button type="button" className={`rounded-xl px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${styles} ${className}`} {...props} />;
@@ -15,7 +15,7 @@ export function Button({ variant = "primary", className = "", ...props }: Button
 export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor: string; hint?: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-100">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-white">
         {label}
       </label>
       {children}
@@ -26,7 +26,7 @@ export function Field({ label, htmlFor, hint, children }: { label: string; htmlF
 
 export function Notice({ kind, children }: { kind: "info" | "success" | "error"; children: ReactNode }) {
   const styles = {
-    info: "border-slate-400 bg-slate-500 text-slate-100",
+    info: "border-slate-400 bg-slate-500 text-white",
     success: "border-green-300 bg-green-900/40 text-green-100",
     error: "border-red-300 bg-red-900/40 text-red-100",
   }[kind];

@@ -1,3 +1,4 @@
+import "../lib/zodSetup";
 import { z } from "zod";
 import type { SpendSenseDb } from "../db/schema";
 import { CATEGORY_ID_RE } from "../domain/categories";

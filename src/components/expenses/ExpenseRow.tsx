@@ -57,7 +57,7 @@ export default function ExpenseRow({ expense, currency, categories, today }: { e
   const id = `e${expense.id}`;
   if (mode === "edit") {
     return (
-      <li className="rounded-xl bg-slate-500 p-3 text-slate-100">
+      <li className="rounded-xl bg-slate-500 p-3 text-white">
         <form onSubmit={save} className="space-y-3" aria-label={`Edit ${expense.rawLabel}`} noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Item" htmlFor={`${id}-label`}>
@@ -88,11 +88,11 @@ export default function ExpenseRow({ expense, currency, categories, today }: { e
   }
 
   return (
-    <li className="rounded-xl bg-slate-500 p-3 text-slate-100">
+    <li className="rounded-xl bg-slate-500 p-3 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-medium">{expense.rawLabel}</p>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-white">
             {expense.spentAt} · {expense.categoryId}
           </p>
         </div>

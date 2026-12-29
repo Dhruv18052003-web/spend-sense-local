@@ -8,6 +8,10 @@ const send = async (page: Page, text: string) => {
 const log = (page: Page) => page.getByRole("log", { name: "Conversation" });
 
 test.describe("chat in a real browser", () => {
+  // Playwright's WebKit does not intercept requests from a page an installed-app worker controls, so these tests
+  // (which pretend to be OpenAI) run without the worker. The worker itself is tested separately.
+  test.use({ serviceWorkers: "block" });
+
   test("logs an expense, asks a follow-up, and a bare number completes it with no extra AI call", async ({ page }) => {
     const calls = await mockOpenAI(page);
     const { problems } = watch(page);
@@ -30,6 +34,35 @@ test.describe("chat in a real browser", () => {
     await expect(log(page).getByText("Noted: biscuits INR 35.00. Balance: INR 4965.00.")).toBeVisible();
     await expect(log(page).getByText("50", { exact: true })).toBeVisible();
     expect(problems).toEqual([]);
+  });
+
+  test("offers to install once the app has been used, and remembers 'Not now'", async ({ page }) => {
+    await mockOpenAI(page);
+    await completeSetup(page);
+    const announce = () =>
+      page.evaluate(() => {
+        // What Chrome sends when the app can be installed.
+        const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+        e.prompt = async () => void ((window as unknown as { __installAsked: boolean }).__installAsked = true);
+        e.userChoice = Promise.resolve({ outcome: "accepted" });
+        window.dispatchEvent(e);
+      });
+
+    await announce();
+    await expect(page.getByText(/Install Spend Sense/)).toHaveCount(0); // nothing used yet, so no nagging
+    await send(page, "Biscuits 35");
+    await expect(log(page).getByText(/Noted: biscuits/)).toBeVisible();
+    await announce();
+    await page.getByRole("button", { name: "Install" }).click();
+    expect(await page.evaluate(() => (window as unknown as { __installAsked?: boolean }).__installAsked)).toBe(true);
+
+    await announce();
+    await page.getByRole("button", { name: "Not now" }).click();
+    await expect(page.getByText(/Install Spend Sense/)).toHaveCount(0);
+    await page.reload();
+    await announce();
+    await expect(log(page).getByText(/Noted: biscuits/)).toBeVisible();
+    await expect(page.getByText(/Install Spend Sense/)).toHaveCount(0); // still hidden after a reload
   });
 
   test("answers questions and takes income", async ({ page }) => {
@@ -70,24 +103,6 @@ test.describe("chat in a real browser", () => {
     await expect(page.getByText("Added tea INR 20.00. Balance: INR 4980.00.")).toBeVisible();
   });
 
-  test("manual entry works with no internet, and chat says it needs internet", async ({ page, context }) => {
-    await mockOpenAI(page);
-    await completeSetup(page);
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.reload();
-    await context.setOffline(true);
-
-    await expect(page.getByLabel("Message")).toBeDisabled();
-    await expect(page.getByText(/Chat needs internet/)).toBeVisible();
-    await page.getByRole("link", { name: "Add", exact: true }).click();
-    await page.getByLabel("What was it for?").fill("Bus");
-    await page.getByLabel("Amount", { exact: true }).first().fill("15.50");
-    await page.getByRole("button", { name: "Add expense" }).click();
-    await expect(page.getByText("Added bus INR 15.50. Balance: INR 4984.50.")).toBeVisible();
-    await page.getByRole("link", { name: "Expenses", exact: true }).click();
-    await expect(page.getByText("bus", { exact: true })).toBeVisible();
-  });
-
   test("a locked key shows an unlock box in the chat and works after the passphrase", async ({ page }) => {
     await mockOpenAI(page);
     await completeSetup(page);
@@ -114,6 +129,8 @@ test.describe("chat in a real browser", () => {
 });
 
 test.describe("expenses in a real browser", () => {
+  test.use({ serviceWorkers: "block" });
+
   test("edit and delete keep the balance right and leave notes in the chat", async ({ page }) => {
     await mockOpenAI(page);
     await completeSetup(page);
@@ -152,5 +169,27 @@ test.describe("expenses in a real browser", () => {
     await expect(page.getByText("Balance INR 4960.00")).toBeVisible();
     await expect(log(page).getByText('Edited "biscuits": amount INR 35.00 → INR 40.00. Balance: INR 4840.00.')).toBeVisible();
     await expect(log(page).getByText('Deleted "auto" (INR 120.00). Balance: INR 4960.00.')).toBeVisible();
+  });
+});
+
+test.describe("offline, with the installed-app worker on", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "offline simulation is only reliable in Chromium");
+
+  test("manual entry works with no internet, and chat says it needs internet", async ({ page, context }) => {
+    await mockOpenAI(page);
+    await completeSetup(page);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await context.setOffline(true);
+
+    await expect(page.getByLabel("Message")).toBeDisabled();
+    await expect(page.getByText(/Chat needs internet/)).toBeVisible();
+    await page.getByRole("link", { name: "Add", exact: true }).click();
+    await page.getByLabel("What was it for?").fill("Bus");
+    await page.getByLabel("Amount", { exact: true }).first().fill("15.50");
+    await page.getByRole("button", { name: "Add expense" }).click();
+    await expect(page.getByText("Added bus INR 15.50. Balance: INR 4984.50.")).toBeVisible();
+    await page.getByRole("link", { name: "Expenses", exact: true }).click();
+    await expect(page.getByText("bus", { exact: true })).toBeVisible();
   });
 });

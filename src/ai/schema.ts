@@ -1,3 +1,4 @@
+import "../lib/zodSetup";
 import { z } from "zod";
 
 export const INTENTS = ["log_expense", "add_money", "query", "greeting", "chitchat"] as const;

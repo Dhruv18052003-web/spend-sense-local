@@ -8,7 +8,7 @@ describe("App shell", () => {
     await renderApp("/");
     expect(await screen.findByRole("heading", { name: "Welcome, Dhruv" })).toBeInTheDocument();
     expect(screen.getByText("INR 5000.00")).toBeInTheDocument();
-    expect(screen.getByText("Version 0.0.0-test")).toBeInTheDocument();
+    expect(screen.getByText(/Version 0\.0\.0-test/)).toBeInTheDocument();
   });
 
   it("navigates to settings from the menu", async () => {

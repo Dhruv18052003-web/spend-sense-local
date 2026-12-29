@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useServices } from "../app/services";
+import InstallNotice from "../components/InstallNotice";
 import MessageBubble from "../components/chat/MessageBubble";
 import UnlockPrompt from "../components/chat/UnlockPrompt";
 import { Button, inputClass, Notice } from "../components/ui";
@@ -94,6 +95,8 @@ export default function Chat() {
         </Notice>
       )}
 
+      <InstallNotice show={messages.length > 0} />
+
       <div
         role="log"
         aria-label="Conversation"
@@ -123,7 +126,7 @@ export default function Chat() {
 
         {shownInFlight && <MessageBubble role="user">{shownInFlight.text}</MessageBubble>}
         {thinking && (
-          <div role="status" className="mr-auto rounded-2xl bg-slate-500 px-4 py-3 text-sm text-slate-200">
+          <div role="status" className="mr-auto rounded-2xl bg-slate-500 px-4 py-3 text-sm text-white">
             Thinking...
           </div>
         )}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useServices } from "../app/services";
 import BackupSection from "../components/settings/BackupSection";
+import InstallSection from "../components/settings/InstallSection";
 import DangerSection from "../components/settings/DangerSection";
 import KeySection from "../components/settings/KeySection";
 import ModelSection from "../components/settings/ModelSection";
@@ -19,6 +20,7 @@ export default function Settings() {
       <KeySection onChanged={() => setKeyChanges((n) => n + 1)} />
       <ModelSection refreshKey={keyChanges} />
       <BackupSection />
+      <InstallSection />
       <DangerSection />
     </div>
   );

@@ -4,10 +4,10 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
-> Status: milestone 5 of 6. **The app is usable end to end**: set up, chat, the expenses list with edit and delete, entering
-> things by hand, backup and restore. What is left is polish and launch (milestone 6): an install prompt, a privacy note
-> and checks on more browsers. Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in
-> `spikes/m0-browser-openai/FINDINGS.md`.
+> Status: **all six milestones are built**. The app works end to end: setup, chat, expenses with edit and delete, entering things
+> by hand, backup and restore, install on a phone, and a privacy note. It is tested in Chrome, Firefox and Safari's engine,
+> and passes an automated accessibility check on every screen. It has **not** yet been tried on a real phone or in real Safari.
+> Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in `spikes/m0-browser-openai/FINDINGS.md`.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
 
@@ -71,7 +71,8 @@ npm run dev        # http://localhost:5173
 npm run lint
 npm run typecheck
 npm test           # unit tests
-npm run e2e        # builds, serves the production build, runs browser tests (first: npx playwright install chromium)
+npm run e2e        # builds, serves the production build, runs browser tests in Chrome, Firefox and Safari's engine
+                   # (first: npx playwright install chromium firefox webkit)
 OPENAI_API_KEY=sk-... npm run eval   # scores the AI against 100+ real messages (about 15 US cents, see evals/REPORT.md)
 npm run build      # output in dist/
 ```
@@ -81,6 +82,20 @@ several at once on a small machine can still make them time out.
 
 Pushes to `main` run lint, types, unit tests and browser tests, then deploy to GitHub Pages.
 In the repository settings, set **Pages > Source** to **GitHub Actions** once.
+
+## Quality checks
+
+Every push to `main` runs these on GitHub before anything is published:
+
+- **Types and lint**, with no warnings allowed.
+- **Unit tests** (about 270): the money rules, dates in your time zone, the AI pipeline against a scripted fake AI, backup and restore,
+  and every screen.
+- **Browser tests** in Chrome, Firefox and Safari's engine (WebKit): setup, chat, expenses, offline use, install, passphrase lock,
+  restore and delete. A pretend OpenAI is used, so the tests cost nothing.
+- **Accessibility**: an automated WCAG 2.1 AA scan (axe) of every screen, including error and editing states.
+- **Security policy**: tests that the page can only talk to itself and OpenAI, and that the key never appears in a URL, `localStorage` or a backup.
+
+Not covered by automation: a real phone, real Safari on an iPhone, and a screen reader. Try those yourself before sharing widely.
 
 ## Tech stack
 

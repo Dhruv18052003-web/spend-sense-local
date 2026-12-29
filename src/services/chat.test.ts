@@ -411,6 +411,27 @@ describe("questions", () => {
   });
 });
 
+describe("privacy", () => {
+  it("sends only what the privacy note says to read a message: the text, the date, the time zone and category names", async () => {
+    ai.next(parsed({ intent: "chitchat", reply: "hi" }));
+    await chat.send("hello");
+    expect(Object.keys(ai.parseCalls[0]!).sort()).toEqual(["categories", "message", "timeZone", "today"]);
+    const sent = JSON.stringify(ai.parseCalls[0]);
+    expect(sent).not.toContain("Dhruv"); // the name is never sent
+    expect(sent).not.toContain(KEY);
+    expect(Object.keys(ai.parseCalls[0]!.categories[0]!).sort()).toEqual(["description", "id"]);
+  });
+
+  it("sends no amounts or history to read a message, and only the result's facts to write the reply", async () => {
+    await ledger.addExpense({ label: "secretthing", amountCents: 123456, categoryId: "food_dairy" });
+    await ledger.addMessage("user", "an old message");
+    ai.next(parsed({ intent: "log_expense", item: "tea", amount: 20 }));
+    await chat.send("tea 20");
+    expect(JSON.stringify(ai.parseCalls[0])).not.toMatch(/secretthing|1234\.56|old message/);
+    expect(Object.keys(ai.composeCalls[0]!.event).sort()).toEqual(["amount_text", "balance_text", "category", "date", "event", "item"]);
+  });
+});
+
 describe("greetings and other chat", () => {
   it("uses the AI's reply, or a helpful default", async () => {
     ai.next(parsed({ intent: "greeting", reply: "Namaste! Kharcha likhiye." }));
