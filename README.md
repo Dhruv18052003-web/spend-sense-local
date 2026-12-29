@@ -4,13 +4,29 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
-> Status: milestone 4 of 6. Done and tested: the installable app shell and deploy pipeline, the data layer (wallet, expenses,
-> income, categories, edit and delete, queries, follow-up memory), first-run setup with a guided OpenAI key step, Settings
-> (key, optional passphrase, model, backup and restore), and the **AI pipeline** that reads a message, saves the right thing,
-> and replies in your language. The chat screen and the expenses list arrive in the next milestones.
-> Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in `spikes/m0-browser-openai/FINDINGS.md`.
+> Status: milestone 5 of 6. **The app is usable end to end**: set up, chat, the expenses list with edit and delete, entering
+> things by hand, backup and restore. What is left is polish and launch (milestone 6): an install prompt, a privacy note
+> and checks on more browsers. Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in
+> `spikes/m0-browser-openai/FINDINGS.md`.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
+
+## What it looks like
+
+| Chat | Expenses (editing one) |
+|---|---|
+| ![Chat on a phone](docs/screenshots/chat-phone.png) | ![Expenses on a phone](docs/screenshots/expenses-phone.png) |
+
+![Add an expense or money by hand](docs/screenshots/add-desktop.png)
+
+## What you can do
+
+- **Chat** in English, Hindi or Hinglish: "Chips 50", "kal auto 120", "Salary aayi 25000", "food ka kharcha last month?", "balance kitna hai?".
+  If a detail is missing it asks, and a plain `50` finishes the entry.
+- **Expenses**: see every entry, change the item, amount, date or category, or delete it. Your balance is corrected and a note
+  appears in the chat.
+- **Add by hand**: enter an expense or money you received without chat. Works with no OpenAI key and no internet.
+- **Settings**: your OpenAI key (test, replace, remove, optional passphrase), the AI model, backup and restore, and delete everything.
 
 ## How it works
 

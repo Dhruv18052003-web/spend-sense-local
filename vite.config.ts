@@ -59,7 +59,8 @@ export default defineConfig(({ command, isPreview }) => ({
       },
     }),
   ],
-  build: { target: "es2022", sourcemap: false },
+  // One small app: about 150 kB compressed. Splitting it only moved a few kB and added loading flashes.
+  build: { target: "es2022", sourcemap: false, chunkSizeWarningLimit: 600 },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],

@@ -16,7 +16,13 @@ export function Frame({ nav, children }: { nav?: boolean; children: ReactNode })
           {nav && (
             <nav aria-label="Main" className="flex gap-2">
               <NavLink to="/" end className={linkClass}>
-                Home
+                Chat
+              </NavLink>
+              <NavLink to="/expenses" className={linkClass}>
+                Expenses
+              </NavLink>
+              <NavLink to="/add" className={linkClass}>
+                Add
               </NavLink>
               <NavLink to="/settings" className={linkClass}>
                 Settings

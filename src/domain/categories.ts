@@ -27,6 +27,15 @@ export function isValidCategoryId(id: unknown): id is string {
   return typeof id === "string" && CATEGORY_ID_RE.test(id);
 }
 
+/** "Pet Care!" -> "pet_care". The result may still be invalid (too short, starts with a digit): check isValidCategoryId. */
+export function tidyCategoryId(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 /**
  * Which categories does a phrase name, judged by words alone (no AI)?
  * Category ids are group_item, so "food" matches every food_* id and "packaged snacks" matches food_packaged_snacks.

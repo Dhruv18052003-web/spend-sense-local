@@ -3,7 +3,7 @@ import { AI_ERROR_HELP, AiError, type AiErrorKind } from "../ai/openai";
 import { parseMessage, type ParseInput } from "../ai/parse";
 import type { Parsed } from "../ai/schema";
 import type { Category, ChatMessage, Pending, Profile } from "../db/schema";
-import { fallbackCategoryIds, isValidCategoryId, MISC_ID } from "../domain/categories";
+import { fallbackCategoryIds, isValidCategoryId, MISC_ID, tidyCategoryId } from "../domain/categories";
 import { isValidIsoDate, resolveTimeRange, type IsoDate } from "../domain/dates";
 import { DomainError } from "../domain/errors";
 import { formatMoney, parseAmountToCents } from "../domain/money";
@@ -92,7 +92,7 @@ export function createChatService(deps: { ledger: Ledger; settings: Settings; ai
     if (!choice) return { id: MISC_ID };
     const known = new Set(existing.map((c) => c.id));
     if (known.has(choice.id)) return { id: choice.id };
-    const tidy = choice.id.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const tidy = tidyCategoryId(choice.id);
     if (known.has(tidy)) return { id: tidy };
     if (isValidCategoryId(tidy) && existing.length < maxCategories) return { id: tidy, description: (choice.description ?? "").trim().slice(0, 200) };
     return { id: MISC_ID };

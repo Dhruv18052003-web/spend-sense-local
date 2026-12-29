@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fallbackCategoryIds, isValidCategoryId, MISC_ID, SEED_CATEGORIES } from "./categories";
+import { fallbackCategoryIds, isValidCategoryId, MISC_ID, SEED_CATEGORIES, tidyCategoryId } from "./categories";
 
 describe("categories", () => {
   it("starts with the original 12 plus the catch-all", () => {
@@ -32,5 +32,13 @@ describe("categories", () => {
     expect(fallbackCategoryIds("food", ids)).toEqual(["food_beverages", "food_meals"]);
     expect(fallbackCategoryIds("beverages", ids)).toEqual(["food_beverages"]);
     expect(fallbackCategoryIds("food meal", ids)).toEqual([]); // "meal" is not the word "meals"
+  });
+
+  it("tidies a typed name into an id", () => {
+    expect(tidyCategoryId("Pet Care!")).toBe("pet_care");
+    expect(tidyCategoryId("  food-beverages ")).toBe("food_beverages");
+    expect(tidyCategoryId("../../etc")).toBe("etc");
+    expect(tidyCategoryId("!!!")).toBe("");
+    expect(isValidCategoryId(tidyCategoryId("1 bad"))).toBe(false);
   });
 });

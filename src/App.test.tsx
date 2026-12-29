@@ -20,7 +20,7 @@ describe("App shell", () => {
   it("shows a friendly page for unknown addresses", async () => {
     await renderApp("/nope");
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to Home" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to chat" })).toBeInTheDocument();
   });
 
   it("sends a brand new visitor to setup, with no menu", async () => {

@@ -132,8 +132,8 @@ test.describe("backup, restore and delete in a real browser", () => {
     expect(csvText).toContain("2026-12-01,lunch,food_meals,12.50,EUR");
     expect(csvText).toContain("'=HYPERLINK");
 
-    // The Home page remembers the backup, and nothing was logged as an error.
-    await page.getByRole("link", { name: "Home" }).click();
+    // The chat page remembers the backup, and nothing was logged as an error.
+    await page.getByRole("link", { name: "Chat", exact: true }).click();
     await expect(page.getByText(/not made a backup yet/)).toHaveCount(0);
     expect(problems).toEqual([]);
 

@@ -1,7 +1,9 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { useServices } from "./app/services";
 import Layout, { Frame } from "./components/Layout";
-import Home from "./pages/Home";
+import Add from "./pages/Add";
+import Chat from "./pages/Chat";
+import Expenses from "./pages/Expenses";
 import NotFound from "./pages/NotFound";
 import Settings from "./pages/Settings";
 import Setup from "./pages/Setup";
@@ -37,7 +39,9 @@ export default function App() {
       <Route path="setup" element={<SetupRoute />} />
       <Route element={<RequireProfile />}>
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route index element={<Chat />} />
+          <Route path="expenses" element={<Expenses />} />
+          <Route path="add" element={<Add />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>
