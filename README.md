@@ -4,9 +4,11 @@ A private expense tracker you talk to. Say "Chips 50" or "Salary aayi 25000" in 
 "last month food ka kharcha?". It runs entirely in your browser: **there is no server**. Your data stays on your device,
 and your OpenAI key is sent only to OpenAI.
 
+**Try it: https://dhruv18052003-web.github.io/spend-sense-local/** (bring your own OpenAI key).
+
 > Status: **all six milestones are built**. The app works end to end: setup, chat, expenses with edit and delete, entering things
 > by hand, backup and restore, install on a phone, and a privacy note. It is tested in Chrome, Firefox and Safari's engine,
-> and passes an automated accessibility check on every screen. It has **not** yet been tried on a real phone or in real Safari.
+> and passes an automated accessibility check on every screen. It is live and works in desktop Chrome, but has **not** yet been tried on a real phone or in real Safari.
 > Evidence for the AI part is in `evals/REPORT.md`; what was proven first is in `spikes/m0-browser-openai/FINDINGS.md`.
 
 Sister project with a server (Django and PostgreSQL): [spend-sense-AI-logbook](https://github.com/Dhruv18052003-web/spend-sense-AI-logbook).
